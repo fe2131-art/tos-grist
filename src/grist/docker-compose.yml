@@ -1,0 +1,170 @@
+version: "3.8"
+
+services:
+  __APP_ID__:
+    # Grist relational
+    # spreadsheet server,
+    # packaged unmodified
+    # from the official
+    # gristlabs/grist-oss
+    # Docker Hub image (the
+    # pure open-source image,
+    # not gristlabs/grist with
+    # its non-OSS full-edition
+    # extensions),
+    # version-pinned to the
+    # 1.7.23 tag for amd64 and
+    # arm64, not latest. Grist
+    # is Apache-2.0 licensed
+    # (see
+    # upstream-LICENSE.txt) and
+    # the Grist name is a
+    # trademark of its owner
+    # (see the .lang, disclosed
+    # in all 26 languages). One
+    # container, one published
+    # port, no external
+    # database: documents are
+    # SQLite .grist files and
+    # the home database is
+    # SQLite, all in the TOS
+    # data folder below.
+    image: gristlabs/grist-oss:1.7.23
+    container_name: __APP_ID__
+    restart: unless-stopped
+    # The image stores
+    # everything under
+    # /persist: docs/ (.grist
+    # documents), home.sqlite3
+    # (accounts, workspaces)
+    # and grist-sessions.db.
+    # Privacy: documents,
+    # attachments, account
+    # data and sessions live
+    # in this folder, so
+    # anyone who can read it
+    # can read them; keep it
+    # private. Deleting the
+    # app data folder deletes
+    # all documents and
+    # accounts (disclosed in
+    # all 26 languages).
+    volumes:
+      - /Volume1/DockerAppData/__APP_ID__/data:/persist
+    # Web UI only (8484 inside
+    # the container) at
+    # <NAS>:18491. On first
+    # start Grist shows its
+    # Quick setup page at
+    # /boot: enter the random
+    # BOOT KEY printed in the
+    # container log, then
+    # choose the admin email
+    # and sign-in method.
+    # There is no default
+    # password. Traffic is
+    # plain unencrypted HTTP;
+    # trusted LAN only, never
+    # expose it to the
+    # internet unless
+    # authentication and a TLS
+    # proxy are configured
+    # (see the .lang, disclosed
+    # in all 26 languages).
+    # This is the only
+    # published port.
+    ports:
+      - "18491:8484"
+    # Timezone, a loopback
+    # proxy bypass, telemetry
+    # off and automatic
+    # version checking off
+    # only. No credentials are
+    # set here: the boot key
+    # is generated randomly by
+    # Grist on first start and
+    # stored in the data
+    # folder.
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+      - no_proxy=127.0.0.1,localhost
+      - GRIST_TELEMETRY_LEVEL=off
+      - GRIST_ALLOW_AUTOMATIC_VERSION_CHECKING=false
+    # user: "0:0" is DELIBERATE
+    # and only the start: the
+    # upstream entrypoint
+    # (sandbox/
+    # docker_entrypoint.sh)
+    # starts as root, chowns
+    # /persist to the grist
+    # user, then drops
+    # privileges with setpriv
+    # to grist (uid 1001)
+    # before running the
+    # server, so the server
+    # itself does not run as
+    # root. Starting as a
+    # non-root user would skip
+    # the chown of the TOS
+    # data folder. No
+    # privileged mode, host
+    # networking or device
+    # access is needed (8484
+    # is above the privileged
+    # port range). This root
+    # reason is disclosed in
+    # the .lang in all 26
+    # languages and in the
+    # submission Remarks.
+    user: "0:0"
+    # Third-party connection
+    # disclosure: Grist
+    # connects OUT only to
+    # services an
+    # administrator or user
+    # configures, for example
+    # Google Drive and
+    # Airtable import/export,
+    # outgoing webhooks and
+    # Zapier, the AI Formula
+    # Assistant endpoint
+    # (OpenAI or OpenRouter),
+    # an OIDC/SAML or
+    # getgrist.com sign-in
+    # provider, S3-compatible
+    # attachment storage,
+    # custom widgets and
+    # templates from
+    # templates.getgrist.com.
+    # Nothing is sent until
+    # such a service is
+    # configured; telemetry
+    # is off and automatic
+    # version checking is off
+    # in this package. This is
+    # disclosed in the .lang
+    # in all 26 languages.
+    # Healthcheck: the probe
+    # uses the image's own
+    # bash to HTTP-GET / on
+    # the web port and require
+    # a 200 or 302 reply (302
+    # to /boot before Quick
+    # setup is finished, 200
+    # afterwards): exit 0 when
+    # the server serves HTTP,
+    # exit 1 when nothing
+    # listens (verified live).
+    # start_period covers the
+    # Node.js startup.
+    healthcheck:
+      test: ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8484; printf 'GET / HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; IFS= read -r line <&3; case \"$$line\" in *' 200 '*|*' 302 '*) exit 0;; *) exit 1;; esac"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+x-app-meta:
+  web:
+    port: 18491
+    protocol: http
