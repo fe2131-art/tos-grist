@@ -1,9 +1,10 @@
 # grist for TOS 7 (TerraMaster App Center package)
 
-A TOS 7 Docker application package for grist 1.7.23,
+A TOS 7 Docker application package for grist 1.7.23-1,
 packaged unmodified from the official upstream Docker image.
 Official site: https://github.com/gristlabs/grist-core
 Help / documentation: https://github.com/gristlabs/grist-core
+Source repository: https://github.com/fe2131-art/tos-grist
 Publisher: fe2131-art
 
 ## Package contents
@@ -18,7 +19,7 @@ licence text (`upstream-LICENSE.txt`).
 
 ## Privacy policy
 
-Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data, and no data is shared with third parties except as stated in the third-party API disclosure below. Data is retained until the user deletes it in the application or uninstalls with data deletion; users can access, correct and delete their data through the application and the NAS file manager, which is also the deletion channel. Security measures: keep the NAS and this application updated and use it on a trusted network as described above. Licence: packaged unmodified from the official upstream Docker image under the Apache-2.0 licence; the full licence text is in the public source repository (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party connection disclosure: Grist connects out only to services an administrator or user configures, for example Google Drive and Airtable import/export, outgoing webhooks and Zapier, the AI Formula Assistant endpoint (OpenAI or OpenRouter), an OIDC/SAML or getgrist.com sign-in provider, S3-compatible attachment storage, custom widgets and templates from templates.getgrist.com. Nothing is sent until such a service is configured; telemetry and automatic version checking are off. First start shows Quick setup at /boot: enter the random BOOT KEY from the container log and choose the admin email and sign-in method; no default password. Plain HTTP, trusted LAN only. Root-start exemption: the container starts as root only so the upstream entrypoint can chown the TOS data folder (/persist) to the grist user, then it drops privileges with setpriv to grist (uid 1001) before running the server
+Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data. Retention period: data is retained only until the user deletes it in the application or uninstalls with data deletion; nothing is retained by the packager. User rights: users can access, correct and delete all of their data at any time through the application and the NAS file manager. Deletion channel: delete the data in the application, remove the app data folder in the NAS file manager, or uninstall with data deletion. Third-party sharing: no data is shared with third parties except as stated in the third-party API disclosure below, and the data actually sent at runtime is limited to what that disclosure states. Security measures: keep the NAS and this application updated, protect the NAS account with a strong password, and use the application on a trusted network as described above. Privacy policy URL: https://github.com/fe2131-art/tos-grist#privacy-policy Licence: packaged unmodified from the official upstream Docker image under the Apache-2.0 licence; the full licence text and attribution are in the public source repository https://github.com/fe2131-art/tos-grist (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party connection disclosure: by default Grist contacts none, except that opening an example document loads its thumbnail from www.getgrist.com. Other contact is only to configured services: Google Drive/Airtable import/export, webhooks/Zapier, AI Formula Assistant (OpenAI/OpenRouter), OIDC/SAML/getgrist.com sign-in, S3 storage, custom widgets, templates.getgrist.com. Telemetry/version checking off. Quick setup at /boot, random BOOT KEY from log; no default password. Plain HTTP, LAN only.
 
 ## Licence
 
@@ -29,4 +30,4 @@ trademarks belong to their owners.
 
 ## Third-party API disclosure
 
-Third-party connection disclosure: Grist connects out only to services an administrator or user configures, for example Google Drive and Airtable import/export, outgoing webhooks and Zapier, the AI Formula Assistant endpoint (OpenAI or OpenRouter), an OIDC/SAML or getgrist.com sign-in provider, S3-compatible attachment storage, custom widgets and templates from templates.getgrist.com. Nothing is sent until such a service is configured; telemetry and automatic version checking are off. First start shows Quick setup at /boot: enter the random BOOT KEY from the container log and choose the admin email and sign-in method; no default password. Plain HTTP, trusted LAN only.
+Third-party connection disclosure: by default Grist contacts none, except that opening an example document loads its thumbnail from www.getgrist.com. Other contact is only to configured services: Google Drive/Airtable import/export, webhooks/Zapier, AI Formula Assistant (OpenAI/OpenRouter), OIDC/SAML/getgrist.com sign-in, S3 storage, custom widgets, templates.getgrist.com. Telemetry/version checking off. Quick setup at /boot, random BOOT KEY from log; no default password. Plain HTTP, LAN only.
