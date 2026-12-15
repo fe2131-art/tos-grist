@@ -90,33 +90,14 @@ services:
       - no_proxy=127.0.0.1,localhost
       - GRIST_TELEMETRY_LEVEL=off
       - GRIST_ALLOW_AUTOMATIC_VERSION_CHECKING=false
-    # user: "0:0" is DELIBERATE
-    # and only the start: the
-    # upstream entrypoint
-    # (sandbox/
-    # docker_entrypoint.sh)
-    # starts as root, chowns
-    # /persist to the grist
-    # user, then drops
-    # privileges with setpriv
-    # to grist (uid 1001)
-    # before running the
-    # server, so the server
-    # itself does not run as
-    # root. Starting as a
-    # non-root user would skip
-    # the chown of the TOS
-    # data folder. No
-    # privileged mode, host
-    # networking or device
-    # access is needed (8484
-    # is above the privileged
-    # port range). This root
-    # reason is disclosed in
-    # the .lang in all 26
-    # languages and in the
-    # submission Remarks.
-    user: "0:0"
+    # V1 remediation 2026-12-15 (campaign batch B4): runs as
+    # uid 1001 (grist), the UID the server itself already ran
+    # as after the upstream entrypoint's setpriv drop. The TOS
+    # installer chowns the app data folder (/persist) to this
+    # UID. The entrypoint's own chown/setpriv step is now a
+    # no-op for this UID; if it aborts on it, that must be
+    # caught at launch verification.
+    user: "1001:1001"
     # Third-party connection
     # disclosure: Grist
     # connects OUT only to
